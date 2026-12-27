@@ -39,6 +39,17 @@ services:
       - app_network
     restart: on-failure  # Recomendado: reintentos automáticos
 
+  front:
+    image: nginx:alpine
+    volumes:
+      - ./front:/usr/share/nginx/html:ro
+    ports:
+      - "8090:80"
+    depends_on:
+      - backend
+    networks:
+      - app_network
+
 volumes:
   postgres_data:
 

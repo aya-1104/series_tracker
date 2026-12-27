@@ -14,13 +14,14 @@ const Filters = ({ filters, onFilterChange }) => {
     // Set a new timeout to delay the filter update
     debounceTimeout = setTimeout(() => {
       onFilterChange({ search: value })
-    }, 300) // 300ms debounce delay
+    }, 150) // 150ms debounce delay
   }
 
   // Create the text input for search
   const searchInput = document.createElement('input')
-  searchInput.type = 'text'
-  searchInput.placeholder = 'Search by title...'
+  searchInput.type = 'search'
+  searchInput.placeholder = 'Search'
+  searchInput.setAttribute('aria-label', 'Search by title')
   searchInput.value = filters.search || ''
   searchInput.addEventListener('input', handleSearchChange)
   searchInput.classList.add('filter-search')
@@ -29,11 +30,12 @@ const Filters = ({ filters, onFilterChange }) => {
   // Create the dropdown for status
   const statusDropdown = document.createElement('select')
   statusDropdown.classList.add('filter-status')
+  statusDropdown.setAttribute('aria-label', 'Filter by status')
   const statuses = ['All', 'Plan to Watch', 'Watching', 'Dropped', 'Completed']
   statuses.forEach((status) => {
     const option = document.createElement('option')
     option.value = status === 'All' ? '' : status
-    option.textContent = status
+    option.textContent = status === 'All' ? 'All statuses' : status
     statusDropdown.appendChild(option)
   })
   statusDropdown.value = filters.status || ''
@@ -45,11 +47,12 @@ const Filters = ({ filters, onFilterChange }) => {
   // Create the dropdown for sort
   const sortDropdown = document.createElement('select')
   sortDropdown.classList.add('filter-sort')
-  const sortOptions = ['asc', 'desc']
+  sortDropdown.setAttribute('aria-label', 'Sort by ranking')
+  const sortOptions = ['desc', 'asc']
   sortOptions.forEach((sort) => {
     const option = document.createElement('option')
     option.value = sort
-    option.textContent = sort === 'asc' ? 'Ascending' : sort === 'desc' ? 'Descending' : 'None'
+    option.textContent = sort === 'asc' ? 'Lowest ranked' : 'Highest ranked'
     sortDropdown.appendChild(option)
   })
   sortDropdown.value = filters.sort || 'desc'

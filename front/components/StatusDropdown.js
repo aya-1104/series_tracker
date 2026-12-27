@@ -3,6 +3,8 @@ import updateSeriesStatus from '../utils/updateSeriesStatus.js'
 const StatusDropdown = ({ status, seriesId, reRenderTable }) => {
   const dropdown = document.createElement('select')
   dropdown.classList.add('status-dropdown')
+  dropdown.dataset.status = status
+  dropdown.setAttribute('aria-label', 'Status')
 
   const statuses = ['Plan to Watch', 'Watching', 'Dropped', 'Completed']
   statuses.forEach((optionStatus) => {
@@ -18,7 +20,6 @@ const StatusDropdown = ({ status, seriesId, reRenderTable }) => {
   dropdown.addEventListener('change', async (event) => {
     try {
       await updateSeriesStatus(seriesId, event.target.value)
-      console.log(`Status updated to: ${event.target.value}`)
       reRenderTable() // Trigger table re-render
     } catch (error) {
       console.error('Failed to update status:', error)

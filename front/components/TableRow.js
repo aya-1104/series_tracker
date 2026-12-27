@@ -1,81 +1,62 @@
 import StatusDropdown from './StatusDropdown.js'
 import EpisodeTracker from './EpisodeTracker.js'
 import RankingControls from './RankingControls.js'
+import IconButton from './IconButton.js'
 import deleteSeries from '../utils/deleteSeries.js'
 
-const TableRow = ({ series, sortOrder, reRenderTable }) => {
+const TableRow = ({ series, reRenderTable }) => {
   const row = document.createElement('tr')
 
-  // Ranking (first column)
-  const rankingCell = document.createElement('td')
-  const rankingControls = RankingControls({
-    ranking: series.ranking,
-    sortOrder,
-    reRenderTable,
-    seriesId: series.id,
-  })
-  rankingCell.appendChild(rankingControls)
-  row.appendChild(rankingCell)
+  const addCell = (content, className) => {
+    const cell = document.createElement('td')
+    if (className) cell.classList.add(className)
+    cell.appendChild(content)
+    row.appendChild(cell)
+  }
 
-  // Title
-  const titleCell = document.createElement('td')
-  titleCell.textContent = series.title
-  titleCell.classList.add('title-cell') // Add a class for potential styling
-  const titleIcon = document.createElement('img')
-  titleIcon.src = './static/pen.svg'
-  titleCell.appendChild(titleIcon)
-  titleCell.addEventListener('click', () => {
-    // Navigate to the edit page for this series
+  // Ranking
+  addCell(RankingControls({ ranking: series.ranking, seriesId: series.id, reRenderTable }), 'ranking-cell')
+
+  // Title (opens the edit page)
+  const titleButton = document.createElement('button')
+  titleButton.textContent = series.title
+  titleButton.title = 'Edit'
+  titleButton.addEventListener('click', () => {
     window.navigate(`edit/${series.id}`)
   })
-  row.appendChild(titleCell)
+  addCell(titleButton, 'title-cell')
 
   // Status (editable dropdown)
-  const statusCell = document.createElement('td')
-  const statusDropdown = StatusDropdown({
-    status: series.status,
-    seriesId: series.id,
-    reRenderTable,
-  })
-  statusCell.appendChild(statusDropdown)
-  row.appendChild(statusCell)
+  addCell(StatusDropdown({ status: series.status, seriesId: series.id, reRenderTable }), 'status-cell')
 
   // Episodes (tracker)
-  const episodesCell = document.createElement('td')
-  const episodeTracker = EpisodeTracker({
-    lastEpisodeWatched: series.lastEpisodeWatched,
-    totalEpisodes: series.totalEpisodes,
-    seriesId: series.id,
-    reRenderTable,
-  })
-  episodesCell.appendChild(episodeTracker)
-  row.appendChild(episodesCell)
+  addCell(
+    EpisodeTracker({
+      lastEpisodeWatched: series.lastEpisodeWatched,
+      totalEpisodes: series.totalEpisodes,
+      seriesId: series.id,
+      reRenderTable,
+    }),
+    'episodes-cell',
+  )
 
   // Delete button
-  const deleteCell = document.createElement('td')
-  const deleteButton = document.createElement('button')
-  const imgDelete = document.createElement('img')
-  imgDelete.src = './static/trash.svg'
-  deleteButton.appendChild(imgDelete)
-
-  deleteButton.classList.add('delete-button')
-  deleteButton.addEventListener('click', async () => {
-    const confirmed = confirm(`Are you sure you want to delete "${series.title}"?`)
-    if (confirmed) {
+  const deleteButton = IconButton({
+    icon: 'trash',
+    label: `Delete ${series.title}`,
+    onClick: async () => {
+      if (!confirm(`Are you sure you want to delete "${series.title}"?`)) return
       try {
         await deleteSeries(series.id)
-        console.log(`Series "${series.title}" deleted successfully`)
         reRenderTable() // Trigger table re-render
       } catch (error) {
         console.error('Failed to delete series:', error)
       }
-    }
+    },
   })
-  deleteCell.appendChild(deleteButton)
-  row.appendChild(deleteCell)
+  addCell(deleteButton, 'delete-cell')
 
   return row
 }
 
 export default TableRow
-

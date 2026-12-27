@@ -1,28 +1,33 @@
 const SeriesForm = ({ series = {}, onSubmit }) => {
-  const container = document.createElement('div')
-  container.classList.add('series-form')
+  const form = document.createElement('form')
+  form.classList.add('series-form')
 
   // Helper function to create labeled inputs
   const createLabeledInput = (labelText, inputElement) => {
-    const wrapper = document.createElement('div')
-    wrapper.classList.add('form-group')
-
     const label = document.createElement('label')
-    label.textContent = labelText
-    label.classList.add('form-label')
-    wrapper.appendChild(label)
+    label.classList.add('form-group')
+    const text = document.createElement('span')
+    text.textContent = labelText
+    label.append(text, inputElement)
+    form.appendChild(label)
+    return label
+  }
 
-    wrapper.appendChild(inputElement)
-    return wrapper
+  const createNumberInput = (value) => {
+    const input = document.createElement('input')
+    input.type = 'number'
+    input.required = true
+    input.value = value || 0
+    return input
   }
 
   // Title input
   const titleInput = document.createElement('input')
   titleInput.type = 'text'
-  titleInput.placeholder = 'Title'
+  titleInput.required = true
+  titleInput.maxLength = 100 // Same limit as the database
   titleInput.value = series.title || ''
-  titleInput.classList.add('form-input')
-  container.appendChild(createLabeledInput('Title:', titleInput))
+  createLabeledInput('Title', titleInput).classList.add('full-width')
 
   // Status dropdown
   const statusDropdown = document.createElement('select')
@@ -31,56 +36,51 @@ const SeriesForm = ({ series = {}, onSubmit }) => {
     const option = document.createElement('option')
     option.value = status
     option.textContent = status
-    if (series.status === status) {
-      option.selected = true
-    }
+    option.selected = series.status === status
     statusDropdown.appendChild(option)
   })
-  statusDropdown.classList.add('form-select')
-  container.appendChild(createLabeledInput('Status:', statusDropdown))
+  createLabeledInput('Status', statusDropdown)
 
-  // Last Episode Watched input
-  const lastEpisodeInput = document.createElement('input')
-  lastEpisodeInput.type = 'number'
-  lastEpisodeInput.placeholder = 'Last Episode Watched'
-  lastEpisodeInput.value = series.lastEpisodeWatched || 0
-  lastEpisodeInput.classList.add('form-input')
-  container.appendChild(createLabeledInput('Last Episode Watched:', lastEpisodeInput))
+  const rankingInput = createNumberInput(series.ranking)
+  createLabeledInput('Ranking', rankingInput)
 
-  // Total Episodes input
-  const totalEpisodesInput = document.createElement('input')
-  totalEpisodesInput.type = 'number'
-  totalEpisodesInput.placeholder = 'Total Episodes'
-  totalEpisodesInput.value = series.totalEpisodes || 0
-  totalEpisodesInput.classList.add('form-input')
-  container.appendChild(createLabeledInput('Total Episodes:', totalEpisodesInput))
+  const lastEpisodeInput = createNumberInput(series.lastEpisodeWatched)
+  lastEpisodeInput.min = 0
+  createLabeledInput('Episodes watched', lastEpisodeInput)
 
-  // Ranking input
-  const rankingInput = document.createElement('input')
-  rankingInput.type = 'number'
-  rankingInput.placeholder = 'Ranking'
-  rankingInput.value = series.ranking || 0
-  rankingInput.classList.add('form-input')
-  container.appendChild(createLabeledInput('Ranking:', rankingInput))
+  const totalEpisodesInput = createNumberInput(series.totalEpisodes)
+  totalEpisodesInput.min = 0
+  createLabeledInput('Total episodes', totalEpisodesInput)
 
   // Submit button
   const submitButton = document.createElement('button')
+  submitButton.type = 'submit'
   submitButton.textContent = 'Save'
-  submitButton.classList.add('form-submit')
-  submitButton.addEventListener('click', () => {
-    const formData = {
-      title: titleInput.value,
+  submitButton.classList.add('primary-button')
+  form.appendChild(submitButton)
+
+  // You can't have watched more episodes than there are
+  const checkEpisodes = () => {
+    const exceeds = Number(lastEpisodeInput.value) > Number(totalEpisodesInput.value)
+    lastEpisodeInput.setCustomValidity(exceeds ? 'This is more than the total episodes.' : '')
+  }
+  lastEpisodeInput.addEventListener('input', checkEpisodes)
+  totalEpisodesInput.addEventListener('input', checkEpisodes)
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    submitButton.disabled = true // Avoid saving twice
+    await onSubmit({
+      title: titleInput.value.trim(),
       status: statusDropdown.value,
       lastEpisodeWatched: parseInt(lastEpisodeInput.value, 10),
       totalEpisodes: parseInt(totalEpisodesInput.value, 10),
       ranking: parseInt(rankingInput.value, 10),
-    }
-    onSubmit(formData)
+    })
+    submitButton.disabled = false
   })
-  container.appendChild(submitButton)
 
-  return container
+  return form
 }
 
 export default SeriesForm
-
